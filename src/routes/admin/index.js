@@ -445,6 +445,10 @@ function orderMatchesEvent(order, eventDoc) {
 const ADMIN_TOKEN = process.env.ADMIN_TOKEN || '';
 const ADMIN_USER  = process.env.ADMIN_USER  || '';
 const ADMIN_PASS  = process.env.ADMIN_PASS  || '';
+// Separate from ADMIN_TOKEN: /control/scan is gated by requireScanner
+// (src/middlewares/require-scanner.js), which checks SCANNER_TOKEN — not
+// the admin console's own token. The two are unrelated secrets.
+const SCANNER_TOKEN = process.env.SCANNER_TOKEN || '';
 
 function unauthorized(res) {
   res.set('WWW-Authenticate', 'Basic realm="BTS Admin"');
@@ -2691,6 +2695,7 @@ router.get('/monitor', async (req, res) => {
     token,
     tokenQuery,
     tokenSuffix,
+    scannerTokenQuery: SCANNER_TOKEN ? `token=${encodeURIComponent(SCANNER_TOKEN)}` : '',
     urlFor,
     scriptGroups: NAV_SCRIPT_GROUPS,
     scriptForms: {},
