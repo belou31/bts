@@ -26,6 +26,7 @@ import { computeEventSeatStates } from '../services/event-seat-states.js';
 import { sendOrderAttestationIfNeeded } from '../services/order-finalization.js';
 import { applyAttendancePatch, resolveLinePlacement } from '../utils/event-attendance.js';
 import { isVirtualZoneSeatId } from '../utils/seat-id.js';
+import { loadZoneNames } from '../utils/zone-availability.js';
 
 const router = express.Router();
 const TOKEN_KIND = 'seat-change';
@@ -156,6 +157,7 @@ router.get('/seat-change', async (req, res) => {
       order: { id: String(order._id) },
       lines,
       seats,
+      zonesMeta: await loadZoneNames({ seasonCode: ev.seasonCode, venueSlug: ev.venueSlug }),
       // Le front n'autorise le clic que dans ces zones ; POST le revalide.
       allowedZones: Array.from(myZones),
       sameZoneOnly: true,

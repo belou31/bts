@@ -25,7 +25,8 @@ import {
   buildZonesWithRemaining,
   selectZoneAllocatedZones,
   computeZoneUsageAllOrders,
-  computeProvisionalZoneClaims
+  computeProvisionalZoneClaims,
+  zoneNamesOf
 } from '../utils/zone-availability.js';
 
 const router = express.Router({ mergeParams: true });
@@ -210,6 +211,7 @@ router.get('/status', async (req, res, next) => {
       seasonCode,
       seasonName: season?.name || null,
       venueSlug, tariffs, prices, seats, zones: zonesOut, customization,
+      zonesMeta: zoneNamesOf(zonesAll),
       // Le front en a besoin pour refuser la place de trop AVANT le paiement.
       limits: { maxItems: orderMaxItems() },
       // Le front a besoin de savoir s'il peut ouvrir le panier, et le
