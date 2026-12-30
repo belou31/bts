@@ -822,11 +822,12 @@ function renderSeatZoneButtons() {
       btn.type = 'button';
       btn.className = 'zone-btn zone-btn-seated';
       btn.dataset.zoneKey = key;
-      btn.title = translate('order.seatZoneTitle', { zone: key });
       btn.addEventListener('click', () => focusPlanZone(key));
     }
     const n = free.get(key);
-    btn.textContent = `${key} (${n})`;
+    const name = CTX.zoneNames?.get(key.toUpperCase()) || key;
+    btn.title = translate('order.seatZoneTitle', { zone: name });
+    btn.textContent = `${name} (${n})`;
     btn.disabled = n === 0;
     return btn;
   }));
@@ -1816,6 +1817,10 @@ dlog('payload sample:', {
   CTX.seats      = Array.isArray(data.seats)   ? data.seats   : [];
   CTX.tokenSeats = Array.isArray(data.tokenSeats) ? data.tokenSeats.map(normSeatId) : [];
   CTX.zones      = Array.isArray(data.zones) ? data.zones : [];
+  // Clé de zone (MAJUSCULES) -> nom affiché, ex. N4 -> « Tribune N4 ».
+  CTX.zoneNames  = new Map(
+    Object.entries(data.zonesMeta || {}).map(([k, name]) => [k.trim().toUpperCase(), name])
+  );
   const resolvedVenueView = data.venueView || data.event?.venueView || null;
   if (!CONFIG.venueView && resolvedVenueView) {
     CONFIG.venueView = resolvedVenueView;

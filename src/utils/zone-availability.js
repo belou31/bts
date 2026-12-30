@@ -9,7 +9,30 @@
 import { Order } from '../models/Order.js';
 import { Seat } from '../models/Seat.js';
 import { Subscriber } from '../models/Subscriber.js';
+import { Zone } from '../models/Zone.js';
 import { isVirtualZoneSeatId, zoneKeyFromSeatId } from './seat-id.js';
+
+/**
+ * { KEY: name } for every active zone of the season/venue, seated ones
+ * included: the order view labels its zone buttons with it. Same shape as the
+ * event status payload's `zonesMeta`.
+ */
+export async function loadZoneNames({ seasonCode, venueSlug }) {
+  const docs = await Zone.find(
+    { seasonCode, venueSlug, isActive: true },
+    { _id: 0, key: 1, name: 1 }
+  ).lean();
+  return zoneNamesOf(docs);
+}
+
+export function zoneNamesOf(zones) {
+  const names = {};
+  for (const z of zones || []) {
+    const key = String(z?.key || '').trim().toUpperCase();
+    if (key) names[key] = z.name || key;
+  }
+  return names;
+}
 
 /**
  * Keeps only the zones allocated as a whole — the ones a booking UI should
