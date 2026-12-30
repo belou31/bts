@@ -22,6 +22,7 @@ import { computeEventSeatStates as computeSeatStates } from '../services/event-s
 import { claimEventSeatHolds, releaseOrderSeatHolds } from '../services/event-seat-holds.js';
 import { withMetaZonePrices } from '../utils/meta-zones.js';
 import { isZoneUnit } from '../utils/seat-id.js';
+import { loadZoneNames } from '../utils/zone-availability.js';
 import { isEventOnSale, isPartnerSaleWindow } from '../utils/event-sale.js';
 import { entitlementsForEvent, cartRefusal, ruleForTariff } from '../services/partner-entitlements.js';
 import { loadCartRules, rulesForChannel, cartRuleViolation } from '../services/cart-rules.js';
@@ -509,6 +510,10 @@ export function createEventFlowRouter({
           { key: 1, name: 1, type: 1, capacity: 1, quota: 1, _id: 0 }
         ).lean();
 
+        // Noms de toutes les zones actives, pas seulement PUBLIC : le plan
+        // montre aussi les autres, et leurs boutons doivent être nommés.
+        zonesMeta = await loadZoneNames({ seasonCode: ev.seasonCode, venueSlug: ev.venueSlug });
+
         const seenKeys = new Set();
         publics = [];
         for (const z of (Array.isArray(zoneDocs) ? zoneDocs : [])) {
@@ -524,11 +529,6 @@ export function createEventFlowRouter({
           if (flowKey !== 'partner') {
             allowedSet = new Set([...allowedSet].filter(z => publicSet.has(String(z).trim().toUpperCase())));
           }
-          zonesMeta = publics.reduce((acc, z) => {
-            const K = z.key || '';
-            acc[K] = z.name || K;
-            return acc;
-          }, {});
           zonesKind = publics.reduce((acc, z) => {
             const K = z.key || '';
             acc[K] = z.type || 'seated';

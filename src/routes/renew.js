@@ -26,7 +26,8 @@ import {
   selectZoneAllocatedZones,
   computeZoneUsageAllOrders,
   computeProvisionalZoneClaims,
-  remainingForZone
+  remainingForZone,
+  zoneNamesOf
 } from '../utils/zone-availability.js';
 
 const router = express.Router();
@@ -274,7 +275,8 @@ router.get('/renew', async (req, res) => {
     const pricedZoneKeys = new Set(
       prices.map(p => String(p.zoneKey || p.zone || '').trim().toUpperCase()).filter(Boolean)
     );
-    const zoneDocs = (await Zone.find({ seasonCode, venueSlug, isActive: true }).lean())
+    const zonesAll = await Zone.find({ seasonCode, venueSlug, isActive: true }).lean();
+    const zoneDocs = zonesAll
       .filter(z => z?.svgSelector && pricedZoneKeys.has(String(z.key || '').trim().toUpperCase()));
     const zones = await buildZonesWithRemaining({
       seasonCode, venueSlug,
@@ -371,6 +373,7 @@ router.get('/renew', async (req, res) => {
       season: seasonCode, seasonCode,
       venue : venueSlug,  venueSlug,
       tariffs, prices, seats, zones,
+      zonesMeta: zoneNamesOf(zonesAll),
       // Le front en a besoin pour refuser la place de trop AVANT le paiement.
       limits: { maxItems: orderMaxItems() },
       tokenSeats: seatIds,
